@@ -1,0 +1,41 @@
+<!DOCTYPE html>
+<html lang="en"><head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="theme-color" content="#07101f"><meta name="robots" content="noindex,follow">
+<meta name="description" content="Submit verified feedback for your completed Botsy Studios projects.">
+<title>Review Centre — Botsy Studios</title><link rel="icon" type="image/png" sizes="96x96" href="/favicon.png">
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700&family=Space+Grotesk:wght@400;500;600;700&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="style.css">
+<style>
+:root{color-scheme:dark;--rc-line:rgba(157,190,239,.16);--rc-muted:#9aacc6}
+body{min-height:100vh;background:radial-gradient(ellipse at 80% 0,rgba(24,91,184,.17),transparent 38%),#07101f;color:#f5f8ff;font-family:"DM Sans",sans-serif}
+.rc-wrap{width:min(1050px,calc(100% - 36px));margin:0 auto;padding:48px 0 70px}.rc-head{margin-bottom:26px}
+.rc-eyebrow{color:#8fc4ff;font-size:.7rem;font-weight:700;letter-spacing:.16em;text-transform:uppercase}
+.rc-head h1{margin:10px 0;font:700 clamp(2rem,5vw,3rem)/1.05 "Space Grotesk",sans-serif;letter-spacing:-.06em}
+.rc-head p{max-width:650px;color:var(--rc-muted);line-height:1.7}
+.rc-panel{margin:18px 0;padding:22px;border:1px solid var(--rc-line);border-radius:16px;background:linear-gradient(145deg,#10213ddd,#09172bef);box-shadow:0 16px 45px #0003}
+.rc-ticket-head{display:flex;justify-content:space-between;align-items:flex-start;gap:14px;margin-bottom:18px}.rc-ticket-head h2{margin:0;font:700 1.1rem "Space Grotesk",sans-serif}
+.rc-meta{margin-top:6px;color:#8fa2bf;font-size:.75rem}.rc-pill{padding:6px 10px;border:1px solid #4dbb8b55;border-radius:99px;background:#4dbb8b12;color:#8ce0b8;font-size:.68rem;font-weight:700;white-space:nowrap}
+.rc-form{display:grid;gap:15px}.rc-field{display:grid;gap:7px}.rc-field label{font-size:.78rem;font-weight:700;color:#dbe9ff}
+.rc-field small{color:#8fa2bf;font-size:.7rem;line-height:1.5}.rc-field select,.rc-field textarea{width:100%;padding:12px 13px;border:1px solid #9dbbe733;border-radius:10px;background:#071426;color:#edf5ff;font:inherit;font-size:.82rem;outline:none}
+.rc-field select:focus,.rc-field textarea:focus{border-color:#55aaff;box-shadow:0 0 0 3px #2583ff22}.rc-field textarea{min-height:105px;resize:vertical}
+.rc-submit,.rc-login,.rc-signout{display:inline-flex;align-items:center;justify-content:center;gap:8px;min-height:43px;padding:0 17px;border:1px solid #8bc5ff45;border-radius:10px;background:linear-gradient(110deg,#1680ff,#285ce6);color:#fff;font-size:.8rem;font-weight:700;cursor:pointer}
+.rc-submit:disabled{opacity:.6;cursor:wait}.rc-secondary{background:#10213d;border-color:var(--rc-line);color:#c9ddf8}
+.rc-message{padding:13px 15px;border:1px solid var(--rc-line);border-radius:10px;background:#ffffff08;color:#bfd4ef;font-size:.8rem;line-height:1.6}
+.rc-error{border-color:#ff8f8f55;background:#ff5b5b10;color:#ffc0b8}.rc-success{border-color:#4dbb8b55;background:#4dbb8b10;color:#a8edc9}
+.rc-stars{color:#79caff;letter-spacing:2px}.rc-submitted{display:grid;gap:10px;color:#c5d8f2;font-size:.8rem;line-height:1.6}
+.rc-rating-row{display:flex;justify-content:space-between;gap:12px;border-bottom:1px solid #9dbbe718;padding:7px 0}.rc-rating-row:last-child{border:0}
+.rc-top-actions{display:flex;gap:9px;align-items:center;flex-wrap:wrap}.rc-user{color:#a9bedb;font-size:.78rem}
+@media(max-width:600px){.rc-wrap{padding-top:32px}.rc-panel{padding:17px}.rc-ticket-head{flex-direction:column}.rc-top-actions{width:100%}.rc-top-actions button{flex:1}}
+</style></head><body>
+<header class="nav"><div class="wrap"><a class="brand" href="index.html"><span class="brand-mark">B</span>Botsy Studios</a><button class="menu-btn" aria-label="Menu" aria-expanded="false">☰</button>
+<nav class="links"><a href="index.html">Home</a><a href="services.html">Services</a><a href="reviews.html">Reviews</a><a class="btn btn-ghost" href="dashboard.html">Client Portal ↗</a></nav></div></header>
+<main class="rc-wrap"><section class="rc-head"><div class="rc-eyebrow">Botsy Studios · Client feedback</div><h1>Review <span class="accent">Centre</span></h1>
+<p>Sign in with Discord to review an eligible ticket. Only tickets linked to your account and marked Completed or Closed are shown. Each ticket can be reviewed once.</p></section>
+<section id="rc-auth" class="rc-panel" aria-live="polite"><h2 style="font:700 1.15rem 'Space Grotesk';margin:0 0 8px">Sign in to continue</h2>
+<p style="color:#9aacc6;line-height:1.6;font-size:.82rem">Your Discord account is used to verify ticket ownership.</p><button class="rc-login" id="rc-login">Continue with Discord</button><div id="rc-auth-message" style="margin-top:12px"></div></section>
+<div class="rc-top-actions" id="rc-account" hidden><span class="rc-user" id="rc-user"></span><button class="rc-signout rc-secondary" id="rc-signout">Sign out</button></div>
+<section id="rc-tickets" aria-live="polite"></section></main>
+<script src="supabase-config.js"></script><script src="site.js"></script><script type="module" src="review-center.js"></script>
+</body></html>
