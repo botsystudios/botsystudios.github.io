@@ -21,9 +21,9 @@ function ticketMarkup(o,r){
  '<div class="rc-field"><label for="staff-'+id+'">Staff Service</label><small>Rate the staff member’s professionalism, communication and behaviour.</small><select id="staff-'+id+'" name="staff_rating" required>'+ratingOptions()+'</select></div>'+
  '<div class="rc-field"><label for="efficiency-'+id+'">Service Efficiency</label><small>Rate service quality, delivery speed and how well your requirements were met.</small><select id="efficiency-'+id+'" name="efficiency_rating" required>'+ratingOptions()+'</select></div>'+
  '<div class="rc-field"><label for="product-'+id+'">Final Product</label><small>Rate the final product’s quality, functionality and your overall satisfaction.</small><select id="product-'+id+'" name="final_product_rating" required>'+ratingOptions()+'</select></div>'+
- '<div class="rc-field"><label for="feedback-'+id+'">Written Client Feedback</label><small>Tell us about your experience with Botsy Studios.</small><textarea id="feedback-'+id+'" name="feedback" maxlength="1000" required placeholder="Share your feedback..."></textarea></div>'+
+ '<div class="rc-field"><label for="feedback-'+id+'">Written Client Feedback</label><small>Tell us about your experience with Botsy Studios.</small><textarea id="feedback-'+id+'" name="feedback" minlength="5" maxlength="1000" required placeholder="Share your feedback..."></textarea></div>'+
  '<div class="rc-message rc-error" data-form-message hidden></div><button class="rc-submit" type="submit">Submit review</button></form>';
- return '<article class="rc-panel"><div class="rc-ticket-head"><div><h2>'+esc(o.service_name||"Botsy Studios project")+'</h2><div class="rc-meta">Ticket #'+esc(o.external_order_id||o.id)+' · '+esc(dateLabel(o.created_at))+'</div></div><span class="rc-pill">'+status+'</span></div>'+(r?submittedMarkup(r):form)+'</article>';
+ return '<article class="rc-panel"><div class="rc-ticket-head"><div><h2>'+esc(o.service_name||"Botsy Studios project")+'</h2><div class="rc-meta"><strong>Product / Service:</strong> '+esc(o.service_name||"Botsy Studios project")+' · Ticket #'+esc(o.external_order_id||o.id)+' · '+esc(dateLabel(o.created_at))+'</div></div><span class="rc-pill">'+status+'</span></div>'+(r?submittedMarkup(r):form)+'</article>';
 }
 async function loadReviews(){
  root.innerHTML='<div class="rc-message">Loading your eligible tickets…</div>';
@@ -45,7 +45,7 @@ async function submitReview(event){
  event.preventDefault();const form=event.currentTarget,button=form.querySelector("button[type=submit]"),message=form.querySelector("[data-form-message]");
  const values=new FormData(form),staff=Number(values.get("staff_rating")),efficiency=Number(values.get("efficiency_rating")),product=Number(values.get("final_product_rating")),feedback=String(values.get("feedback")||"").trim();
  if(![staff,efficiency,product].every(v=>Number.isInteger(v)&&v>=1&&v<=5)){message.hidden=false;message.textContent="Please select a rating for all three criteria.";return}
- if(!feedback||feedback.length>1000){message.hidden=false;message.textContent="Please enter written feedback (up to 1,000 characters).";return}
+ if(feedback.length<5||feedback.length>1000){message.hidden=false;message.textContent="Written feedback must be between 5 and 1,000 characters.";return}
  button.disabled=true;button.textContent="Submitting…";message.hidden=true;
  const {error}=await supabase.from("client_feedback").insert({order_id:form.dataset.orderId,client_user_id:currentUser.id,rating:Math.round((staff+efficiency+product)/3),comment:feedback,staff_rating:staff,efficiency_rating:efficiency,final_product_rating:product,feedback});
  if(error){message.hidden=false;message.textContent=error.code==="23505"?"A review has already been submitted for this ticket.":"Your review could not be submitted. Please refresh and try again.";button.disabled=false;button.textContent="Submit review";return}
