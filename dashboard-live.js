@@ -11,7 +11,7 @@ const statusLabel = value => ({
  awaiting_review:"Awaiting review",revision_requested:"Revision requested",
  revision_in_progress:"Revision in progress",completed:"Completed",closed:"Closed",cancelled:"Cancelled"
 }[value] || String(value || "Updated").replaceAll("_"," "));
-const statusClass = value => ["completed"].includes(value)?"done":
+const statusClass = value => ["completed","closed"].includes(value)?"done":
   ["quality_check","awaiting_review","revision_requested"].includes(value)?"review":"";
 
 const portalStyle=document.createElement("style");
@@ -19,8 +19,8 @@ portalStyle.textContent=".order{grid-template-columns:minmax(0,1fr) auto}.order-
 portalStyle.textContent += ".feedback-form{display:grid;gap:9px}.feedback-form label{color:#9aacc6;font-size:.68rem;font-weight:700}.feedback-form select,.feedback-form textarea{width:100%;padding:10px;border:1px solid #9dbbe72a;border-radius:8px;background:#09172b;color:#eaf2ff;font:inherit;font-size:.75rem}.feedback-form textarea{min-height:76px;resize:vertical}.feedback-submit{justify-self:start;padding:9px 13px;border:0;border-radius:8px;background:linear-gradient(110deg,#1680ff,#285ce6);color:white;font-size:.7rem;font-weight:700}.feedback-message{color:#ffb5a9;font-size:.68rem}.feedback-thanks{color:#9dc9ff;font-size:.73rem;line-height:1.6}.feedback-stars{color:#79caff;letter-spacing:2px}.feedback-comment{margin-top:5px;color:#aabbd2;font-size:.7rem;line-height:1.6;overflow-wrap:anywhere}";
 portalStyle.textContent += ".work-progress{margin:18px 0;padding:15px;border:1px solid #9dbbe718;border-radius:11px;background:#07142688}.work-progress-head{display:flex;align-items:center;justify-content:space-between;gap:10px;margin:0 0 12px;color:#d9eaff;font-size:.78rem;font-weight:700}.work-progress-time{color:#8196b5;font-size:.65rem;font-weight:500}.work-progress-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}.work-progress-card{min-width:0;padding:12px;border:1px solid #9dbbe714;border-radius:9px;background:#ffffff05}.work-progress-card h4{display:flex;align-items:center;gap:7px;margin:0 0 7px;color:#9fcaff;font-size:.69rem}.work-progress-card p{margin:0;color:#b9c9df;font-size:.7rem;line-height:1.65;white-space:pre-wrap;overflow-wrap:anywhere}.work-progress-empty{color:#7f93b0!important;font-style:italic}.work-progress-blocker{grid-column:1/-1;border-color:#e5a44a33}.work-progress-blocker h4{color:#f0c17b}@media(max-width:560px){.work-progress-grid{grid-template-columns:1fr}}";
 document.head.append(portalStyle);
-const stageFor=status=>({approved:0,in_progress:1,revision_requested:1,revision_in_progress:1,quality_check:2,awaiting_review:2,completed:3,cancelled:-1}[status]??0);
-const progressFor=status=>({approved:18,in_progress:48,revision_requested:48,revision_in_progress:54,quality_check:76,awaiting_review:91,completed:100,cancelled:0}[status]??18);
+const stageFor=status=>({approved:0,in_progress:1,revision_requested:1,revision_in_progress:1,quality_check:2,awaiting_review:2,completed:3,closed:3,cancelled:-1}[status]??0);
+const progressFor=status=>({approved:18,in_progress:48,revision_requested:48,revision_in_progress:54,quality_check:76,awaiting_review:91,completed:100,closed:100,cancelled:0}[status]??18);
 const orderEventsFor=(all,id)=>all.filter(event=>event.order_id===id).slice(0,8);
 const parseWorkBreakdown=description=>{
  const raw=String(description||"").replace(/^Status:[^\n]*\n?/i,"").trim();
@@ -93,7 +93,7 @@ if(!configured){
      events=eventResult.data||[];
      feedback=feedbackResult.data||[];
    }
-   const active=orders.filter(o=>!["completed","cancelled"].includes(o.status)).length;
+   const active=orders.filter(o=>!["completed","closed","cancelled"].includes(o.status)).length;
    const completed=orders.filter(o=>o.status==="completed").length;
    const waiting=orders.filter(o=>["approved","awaiting_review","quality_check"].includes(o.status)).length;
    const displayName=user.user_metadata?.full_name || user.user_metadata?.name || user.user_metadata?.user_name || "Discord client";
