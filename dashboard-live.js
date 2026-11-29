@@ -9,7 +9,7 @@ const date = value => value ? new Date(value).toLocaleString(undefined,{dateStyl
 const statusLabel = value => ({
  approved:"Approved",in_progress:"In progress",quality_check:"Quality check",
  awaiting_review:"Awaiting review",revision_requested:"Revision requested",
- revision_in_progress:"Revision in progress",completed:"Completed",cancelled:"Cancelled"
+ revision_in_progress:"Revision in progress",completed:"Completed",closed:"Closed",cancelled:"Cancelled"
 }[value] || String(value || "Updated").replaceAll("_"," "));
 const statusClass = value => ["completed"].includes(value)?"done":
   ["quality_check","awaiting_review","revision_requested"].includes(value)?"review":"";
@@ -117,10 +117,10 @@ if(!configured){
           '<details class="order-details"><summary>View project progress and updates</summary><div class="order-expand">'+renderOrderProgress(o)+renderWorkBreakdown(orderEvents)+
           '<div class="tracker-head" style="margin-top:20px"><span>Project timeline</span><span>'+orderEvents.length+' update'+(orderEvents.length===1?"":"s")+'</span></div>'+
           (orderEvents.length?'<div class="order-timeline">'+orderEvents.map(event=>'<div class="activity"><span class="activity-dot">✓</span><div><strong>'+esc(event.title)+'</strong><p>'+esc(event.description || (event.actor_name?'Updated by '+event.actor_name:'Order progress updated'))+'</p><time>'+esc(date(event.created_at))+'</time></div></div>').join("")+'</div>':'<p class="empty-note" style="padding:7px 0 14px">Updates will appear here as the team progresses through your project.</p>')+
-          (o.status==="completed"?'<section class="feedback"><div class="feature-title"><span>Client feedback</span><span class="feature-sub">'+(submittedFeedback?"Submitted":"Your review")+'</span></div>'+
-            (submittedFeedback?'<div class="feedback-thanks"><div class="feedback-stars">'+("★".repeat(Number(submittedFeedback.rating)))+("☆".repeat(5-Number(submittedFeedback.rating)))+'</div>Thanks for sharing your feedback.</div>'+(submittedFeedback.comment?'<div class="feedback-comment">'+esc(submittedFeedback.comment)+'</div>':""):
-            '<form class="feedback-form" data-feedback-order="'+esc(o.id)+'"><label>How was your experience?</label><select name="rating" required><option value="">Choose a rating</option><option value="5">5 — Excellent</option><option value="4">4 — Very good</option><option value="3">3 — Good</option><option value="2">2 — Could be better</option><option value="1">1 — Needs improvement</option></select><label for="feedback-'+esc(o.id)+'">Comments (optional)</label><textarea id="feedback-'+esc(o.id)+'" name="comment" maxlength="1000" placeholder="Tell us what went well or what we could improve."></textarea><div class="feedback-message" aria-live="polite"></div><button class="feedback-submit" type="submit">Submit feedback</button></form>')+'</section>':
-            '<section class="feedback"><div class="feature-title"><span>Client feedback</span><span class="feature-sub">Available after completion</span></div><p class="empty-note">You can rate your experience once this order is marked completed.</p></section>')+
+          (["completed","closed"].includes(String(o.status).toLowerCase())?'<section class="feedback"><div class="feature-title"><span>Client review</span><span class="feature-sub">'+(submittedFeedback?"Submitted":"Available")+'</span></div>'+
+            (submittedFeedback?'<div class="feedback-thanks">Your review has been recorded. Thank you for your feedback.</div>':
+            '<p class="empty-note">This ticket is eligible for a review.</p><a class="order-support" href="review-center.html">Open Review Centre ↗</a>')+'</section>':
+            '<section class="feedback"><div class="feature-title"><span>Client review</span><span class="feature-sub">Not available yet</span></div><p class="empty-note">The Review Centre becomes available when this ticket is marked Completed or Closed.</p></section>')+
           '<a class="order-support" href="https://discord.gg/PQXCjgDQSe" target="_blank" rel="noopener noreferrer">Ask about this order · #'+esc(o.external_order_id)+' ↗</a></div></details></article>';
       }).join(""):'<div class="empty-note">No approved orders are linked to this Discord account yet. Once management approves your order in Discord, it will appear here.</div>'}</div>
       </section>
@@ -132,16 +132,6 @@ if(!configured){
       <section class="panel"><div class="panel-head"><h2>Connected account</h2></div><div class="profile"><div class="profile-avatar">DC</div><div><strong>${esc(displayName)}</strong><span>Discord account verified</span></div></div></section>
       <section class="panel"><div class="panel-head"><h2>Need support?</h2></div><div class="empty-note">Contact the Botsy Studios team through your Discord ticket for help with an order.</div></section>
     </div>`;
-   root.querySelectorAll(".feedback-form").forEach(form=>form.addEventListener("submit",async event=>{
-     event.preventDefault();
-     const submit=form.querySelector("button[type=submit]"),message=form.querySelector(".feedback-message");
-     const values=new FormData(form),rating=Number(values.get("rating")),comment=String(values.get("comment")||"").trim();
-     if(!Number.isInteger(rating)||rating<1||rating>5){message.textContent="Please choose a rating.";return;}
-     submit.disabled=true;submit.textContent="Submitting…";message.textContent="";
-     const {error}=await supabase.from("client_feedback").insert({order_id:form.dataset.feedbackOrder,client_user_id:user.id,rating,comment});
-     if(error){message.textContent=error.code==="23505"?"Feedback has already been submitted for this order.":error.message;submit.disabled=false;submit.textContent="Submit feedback";return;}
-     await renderDashboard(user);
-   }));
    document.getElementById("signout").addEventListener("click",async()=>{await supabase.auth.signOut();location.reload()});
    // Realtime is supplementary; reload on any visible order or event change.
    if(realtimeChannel) await supabase.removeChannel(realtimeChannel);
