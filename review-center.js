@@ -69,7 +69,7 @@ async function deleteReview(event){
  const button=event.currentTarget,reviewId=button.dataset.deleteReview;
  if(!reviewId||!window.confirm("Delete your review? It will disappear from the public Reviews page, and this ticket will become eligible for another review."))return;
  button.disabled=true;button.textContent="Deleting…";
- const {data,error}=await supabase.from("client_feedback").delete().eq("id",reviewId).eq("client_user_id",currentUser.id).select("id");
+ const {data,error}=await supabase.from("client_feedback").delete().eq("id",reviewId).select("id");
  if(error||!data?.length){console.error("Review deletion failed",error);button.disabled=false;button.textContent="Delete my review";window.alert("The review could not be deleted. Please refresh and try again.");return}
  await loadReviews();
 }
